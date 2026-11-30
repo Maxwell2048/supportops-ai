@@ -1,6 +1,6 @@
 # Progress and staged tasks
 
-Updated: 2026-11-27 (Australia/Perth).
+Updated: 2026-11-30 (Australia/Perth).
 
 States: planned = unimplemented; drafted = design only; implemented = artifacts exist; verified = actual execution evidence. M1 S05-S08, M2 S09-S12 and M3 S13-S14 are locally verified. Generation provider boundaries begin at S15.
 
@@ -162,3 +162,7 @@ Later the same day, I added an MIT license, a Simplified Chinese README (`README
 ## Compose restart policy
 
 Implemented on 2026-11-27: the `db` and `web` services in `compose.full.yaml` now use `restart: unless-stopped`, so a Docker engine restart no longer leaves the API unready and the worker in a restart loop. Verified on a disposable synthetic stack: the rendered config and created containers carry the policy, and Docker restarted the database after a PostgreSQL fast shutdown and the web container after nginx stopped, with readiness returning 200 afterwards. See [evidence](evidence/2026-11-27-compose-restart-policy.md). A real engine or host restart was not repeated.
+
+## Sign-in page and analysis panel redesign
+
+Implemented on 2026-11-30: a dark sign-in page with a WebGL noise background, a looping CSS replay of the review flow and a restyled form; an analysis panel with a status pill and a collapsible five-step run trace whose steps, tool calls and evidence arrive in order, with motion only for work that is actually running; bundled Instrument Sans and IBM Plex Mono fonts (OFL 1.1). Verified: type check, build, 19 component tests and the API, query and write suites passed after a clean install; Playwright screenshots and recordings covered desktop, phone width, reduced motion and every panel state, with only the analysis endpoints mocked. See [design rules](frontend.md#visual-design-and-motion) and [evidence](evidence/2026-11-30-ui-login-analysis.md). End-to-end tests were not run locally, and other pages keep the earlier look.

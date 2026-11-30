@@ -79,3 +79,15 @@ npm run test:e2e
 The dependency-free Node API suite checks credentials/URL boundaries, DTO validation, requester projection, error redaction/status/request IDs, cursor encoding, cancellation, timeouts, and network failure. CI is configured to run it, but a configuration edit is not remote CI verification. There were no dependency changes in S09. S10 pins @tanstack/react-query 5.105.0 and updates package-lock.json; its10 query tests use real QueryClient/QueryObserver behavior.
 
 Actual browser checks are recorded separately from unit tests. S12 now adds12 rendered-component cases and10 real-API Playwright cases across desktop/narrow viewports: see [test setup and ownership](testing.md) and [execution evidence](evidence/2026-10-27-frontend-regression.md). Cross-browser, full keyboard/screen-reader and WCAG conformance are not claimed from these selected regressions.
+
+## Visual design and motion
+
+The sign-in page and the analysis panel follow a few rules, so later pages can use the same approach.
+
+- Motion explains a real state change. Only work that is actually running spins or pulses: the analysis status dot while a job is queued or running, and the worker step while it runs. Steps, tool calls and evidence arrive in order with short staggered fades (`--dur-fast` 140 ms, `--dur-base` 260 ms, `--dur-arrive` 620 ms, `--ease-out`).
+- Amber marks evidence and anything waiting for a person; green marks finished work. Status colors are not used as decoration.
+- Typefaces are Instrument Sans (variable) and IBM Plex Mono, both SIL Open Font License 1.1, bundled from `@fontsource` packages, so no font is fetched from a third-party host at runtime.
+- The sign-in background is `SignalField`, a small WebGL 1 shader with no library. It renders at half resolution, stops while the tab is hidden, draws one still frame under reduced motion, and falls back to a CSS gradient when WebGL, `ResizeObserver` or `matchMedia` is unavailable or the context is lost. It reads no application data.
+- The sign-in replay (`LoginStory`) is static, `aria-hidden` markup animated by CSS keyframes on one 18-second timeline. Its base styles are the finished frame, so reduced motion shows a complete, readable picture. Its ticket, tool calls and quote are synthetic.
+- The analysis panel's run trace is derived only from the job status and the stored suggestion: the API does not stream tool calls while a job runs, so tool rows appear when the finished suggestion loads, not live. A background poll for an active job keeps the last state on screen instead of blanking the panel every three seconds.
+- The global `prefers-reduced-motion: reduce` rule removes animations and transitions everywhere.
