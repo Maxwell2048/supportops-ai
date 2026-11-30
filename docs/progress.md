@@ -1,6 +1,6 @@
 # Progress and staged tasks
 
-Updated: 2026-11-27 (Australia/Perth).
+Updated: 2026-11-30 (Australia/Perth).
 
 States: planned = unimplemented; drafted = design only; implemented = artifacts exist; verified = actual execution evidence. M1 S05-S08, M2 S09-S12 and M3 S13-S14 are locally verified. Generation provider boundaries begin at S15.
 
@@ -161,4 +161,4 @@ Later the same day, I added an MIT license, a Simplified Chinese README (`README
 
 ## Compose restart policy
 
-Implemented on 2026-11-27: the `db` and `web` services in `compose.full.yaml` now use `restart: unless-stopped`, so a Docker engine restart no longer leaves the API unready and the worker in a restart loop. Verified on a disposable synthetic stack: the rendered config and created containers carry the policy, and Docker restarted the database after a PostgreSQL fast shutdown and the web container after nginx stopped, with readiness returning 200 afterwards. See [evidence](evidence/2026-11-27-compose-restart-policy.md). A real engine or host restart was not repeated.
+Implemented on 2026-11-27: the `db` and `web` services in `compose.full.yaml` now use `restart: unless-stopped`, so a Docker engine restart no longer leaves the API unready and the worker in a restart loop. Verified on a disposable synthetic stack: the rendered config and created containers carry the policy, and Docker restarted the database after a PostgreSQL fast shutdown and the web container after nginx stopped, with readiness returning 200 afterwards. See [evidence](evidence/2026-11-27-compose-restart-policy.md). On 2026-11-30 a real Docker engine start was observed on the local stack: the database, API and web came back without restarts and the worker after two restarts while the database started, with no manual command. A full host reboot was not tried.

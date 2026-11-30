@@ -28,6 +28,16 @@ All on 2026-11-27, with Docker Desktop on Windows:
 
 A first attempt with `kill -TERM 1` only started a PostgreSQL smart shutdown, which waits for the API's pooled connections, so the process did not exit; that run is not counted as evidence.
 
+## Engine restart observed (2026-11-30)
+
+On 2026-11-30 Docker Desktop was not running, so the engine was down and the local `supportops-app` stack with it. The stack's containers still ran the older images, but `db` and `web` already carried `unless-stopped` from the `docker update` above, so every long-running service had the policy. I started Docker Desktop and watched the stack without running any Compose or `docker start` command:
+
+- within a few seconds of the engine answering, `db` and `api` were up and healthy and `web` was up;
+- `db`, `api` and `web` came back with restart count 0, all started at 07:51:43 UTC;
+- `worker` had restart count 2 and was running from 07:51:47 UTC, about three seconds later. That matches the expected race: Docker does not apply `depends_on` ordering here, so the worker exited twice before the database accepted connections and then stayed up.
+
+This is the real engine-restart case that the 2026-11-27 checks did not cover. It was one observation on Windows with Docker Desktop, and the containers had received the policy through `docker update` rather than from a fresh `compose.full.yaml` build. The same day the stack was rebuilt from `main` at `15e5386`, and the recreated containers carried `unless-stopped` from the file.
+
 ## Limits
 
-A real Docker engine or host restart was not repeated; the engine-restart behavior relies on Docker's documented `unless-stopped` semantics plus the process-exit restarts above. Start order after an engine restart is not governed by `depends_on`, so the API and worker may briefly fail until the database is healthy; they recover through their own restart policies and readiness check. The database-only `compose.yaml` was not changed.
+A full host reboot was not tried. The engine-restart observation above is a single run. Start order after an engine restart is not governed by `depends_on`, so the API and worker may briefly fail until the database is healthy; they recover through their own restart policies and readiness check. The database-only `compose.yaml` was not changed.
