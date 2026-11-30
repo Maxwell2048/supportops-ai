@@ -1,0 +1,9 @@
+docs(evidence): record a real Docker engine restart of the local stack
+
+When I merged the Compose restart policy, its evidence said that a real Docker engine or host restart had not been tried. On 2026-11-30 Docker Desktop was not running, so the engine and the local supportops-app stack were down. Its db and web containers already had unless-stopped through docker update. I started Docker Desktop and ran no Compose or docker start command. db, api and web came back with restart count 0, all started at the same second, and db and api became healthy. The worker restarted twice in about three seconds while the database started, then stayed up. That is the race the limits section predicted, because Docker does not apply depends_on ordering after an engine restart.
+
+I added this observation to docs/evidence/2026-11-27-compose-restart-policy.md, narrowed its limits to a full host reboot and the single run, and updated the progress entry and date.
+
+Validation: I read the restart counts and start times from docker inspect right after the engine answered. The language check passed.
+
+Limitations: this is one observation on Windows with Docker Desktop. The containers had received the policy through docker update, not from a fresh build of compose.full.yaml; the stack was rebuilt from main the same day and the recreated containers carry the policy from the file. A full host reboot was not tried. This change only edits documentation.
