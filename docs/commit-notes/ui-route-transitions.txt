@@ -1,0 +1,15 @@
+feat(web): animate sign-in and the move between a ticket row and its detail
+
+After the sign-in and analysis panel redesign, the project owner picked two follow-ups about continuity. Signing in cut straight from the dark sign-in page to the light workspace. Opening a ticket replaced the whole page, so the ticket you clicked vanished and reappeared somewhere else. I used the browser's View Transitions API for both, with no new dependency.
+
+transitions.ts wraps a route or session update in document.startViewTransition and sets html[data-transition] to the transition kind while it runs. Pages always revalidate on mount and first show a loading state. Without a wait, the moving elements would have nowhere to land, so the update waits until the page-level loading state is gone, for at most 600 ms, before the new snapshot is taken. Without the API, or with reduced motion, the update runs directly; that path is also what the jsdom tests exercise.
+
+On sign-in, the workspace opens as a circle from the Sign in button while the dark page blurs and recedes. The brand mark stays in its corner, and the sidebar items and page follow in a short stagger.
+
+Between the list and a ticket, the reference, title and status move from the row to the detail heading and back. The list marks the last opened row, so the return trip lands on it. Other route changes cross-fade the page while the sidebar and top bar hold still, and filter or page changes inside the list stay instant.
+
+The workspace reads the hash again at update time, so a newer navigation wins. The scroll reset became a layout effect so that it happens before the snapshot. The detail heading now shows the same monospaced reference as the list, with a visually hidden "Request" prefix, instead of the eyebrow label. Transition names exist only while a transition runs.
+
+Validation: the type check, the build, 19 component tests and the API (17), query (11) and write (6) suites passed. With Playwright in Chromium against the dev server proxied to the local synthetic stack, I signed in as the synthetic manager, opened the one synthetic ticket and returned. On sign-in, the running animations were the root and brand groups. In both directions between list and ticket, they were the ticket-ref, ticket-title and ticket-status groups. The transition attribute was cleared afterwards, no page errors were reported, and reduced motion set no transition. I captured slowed frames and a real-time recording. Nothing was written to the stack. The language check passed.
+
+Limitations: end-to-end tests were not run locally and are left to CI. Only Chromium was checked, and the fallback for browsers without the API was exercised only through reduced motion and jsdom. The stack has one synthetic ticket. A transition can hold the old page for up to 600 ms while the new one loads. Signing out and session expiry do not animate.

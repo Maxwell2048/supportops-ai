@@ -1,8 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import type { FormEvent } from "react";
+import type { CSSProperties, FormEvent } from "react";
 import { api, ApiError } from "../api/client.ts";
 import type { Session } from "../App.tsx";
 import { ErrorPanel } from "../components/Feedback.tsx";
+import { LoginStory } from "../components/LoginStory.tsx";
+import { SignalField } from "../components/SignalField.tsx";
+
+const delay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
 export function LoginPage({
   notice,
@@ -59,46 +63,41 @@ export function LoginPage({
   }
   return (
     <main className="login-layout">
-      <section className="login-story">
+      <SignalField />
+      <header className="login-top rise" style={delay(0)}>
         <a className="brand" href="#/tickets">
           <span className="brand-mark" aria-hidden="true">
             S
           </span>
-          SupportOps<span className="brand-ai">AI</span>
+          SupportOps
         </a>
-        <div>
-          <p className="eyebrow">A little more clarity. Every day.</p>
-          <h1>
-            Good support
-            <br />
-            starts with context.
-          </h1>
-          <p className="story-copy">
-            One place for the conversation, the responsibility, and the next
-            step.
-          </p>
-          <div className="story-lines">
-            <p>
-              <span>01</span> Keep every request in view.
-            </p>
-            <p>
-              <span>02</span> Give every handoff a history.
-            </p>
-            <p>
-              <span>03</span> Make progress easy to follow.
-            </p>
-          </div>
-        </div>
-        <p className="demo-label">
+        <p className="login-demo">
           <span aria-hidden="true" />
           Synthetic demonstration workspace
         </p>
-      </section>
-      <section className="login-panel" aria-labelledby="login-heading">
-        <div className="login-form-wrap">
-          <p className="eyebrow">Your support workspace</p>
-          <h2 id="login-heading">Welcome back.</h2>
-          <p className="muted">Sign in to see the tickets available to you.</p>
+      </header>
+      <div className="login-grid">
+        <section className="login-intro">
+          <h1 className="rise" style={delay(80)}>
+            Every reply starts
+            <br />
+            with the evidence.
+          </h1>
+          <p className="login-lede rise" style={delay(180)}>
+            The analysis reads the ticket history and your knowledge base, cites the passage it used,
+            and waits. Nothing reaches a requester until a person approves it.
+          </p>
+          <div className="login-story-slot rise" style={delay(320)}>
+            <LoginStory />
+          </div>
+        </section>
+        <section
+          className="login-card rise"
+          style={delay(220)}
+          aria-labelledby="login-heading"
+        >
+          <h2 id="login-heading">Sign in to your workspace</h2>
+          <p className="login-card-copy">You will see the tickets your role allows.</p>
           {notice && (
             <p className="notice" role="status">
               {notice}
@@ -113,7 +112,7 @@ export function LoginPage({
               required
               maxLength={254}
               autoComplete="username"
-              placeholder="you@example.com"
+              placeholder="agent-a@example.invalid"
               disabled={pending}
             />
             <label htmlFor="password">Password</label>
@@ -129,16 +128,16 @@ export function LoginPage({
               aria-describedby="session-hint"
             />
             <button
-              className="button primary login-submit"
+              className={`button primary login-submit${pending ? " is-pending" : ""}`}
               disabled={pending}
               type="submit"
             >
               {pending ? "Signing in…" : "Sign in"}
-              <span aria-hidden="true">→</span>
+              <span className="login-submit-icon" aria-hidden="true" />
             </button>
           </form>
           {pending && (
-            <p role="status" className="muted">
+            <p role="status" className="login-checking">
               Checking your account…
             </p>
           )}
@@ -147,9 +146,8 @@ export function LoginPage({
             Use your assigned account. Sessions end when you refresh or close
             this page.
           </p>
-        </div>
-        <p className="login-footer">Human judgment. Clear accountability.</p>
-      </section>
+        </section>
+      </div>
     </main>
   );
 }

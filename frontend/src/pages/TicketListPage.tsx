@@ -100,12 +100,14 @@ function FilterForm({
 
 export function TicketListPage({
   session,
+  focusId = null,
   filters,
   cursors: pages,
   onPage,
   onFilters,
 }: {
   session: Session;
+  focusId?: string | null;
   filters: TicketFilters;
   cursors: (string | null)[];
   onPage: (value: (string | null)[]) => void;
@@ -201,7 +203,10 @@ export function TicketListPage({
               </thead>
               <tbody>
                 {state.data.items.map((ticket) => (
-                  <tr key={ticket.id}>
+                  <tr
+                    key={ticket.id}
+                    data-focus={ticket.id === focusId ? "" : undefined}
+                  >
                     <td>
                       <a
                         className="ticket-link"
@@ -210,7 +215,7 @@ export function TicketListPage({
                         <span className="ticket-ref">
                           #{shortId(ticket.id)}
                         </span>
-                        <span>{ticket.title}</span>
+                        <span className="ticket-title">{ticket.title}</span>
                       </a>
                       {ticket.archived && (
                         <span className="archived-label">Archived</span>
