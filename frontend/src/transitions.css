@@ -1,0 +1,138 @@
+/* Route transitions. transitions.ts sets html[data-transition] only while a
+   View Transition runs, so none of these names exist at rest. */
+
+/* Sign-in: the workspace opens as a circle from the Sign in button while the
+   dark sign-in page settles back. The brand mark stays in its corner. */
+html[data-transition="signin"] .brand {
+  view-transition-name: brand;
+}
+html[data-transition="signin"]::view-transition-old(root),
+html[data-transition="signin"]::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation-duration: 820ms;
+  animation-timing-function: var(--ease-in-out);
+  animation-fill-mode: both;
+}
+html[data-transition="signin"]::view-transition-old(root) {
+  animation-name: vt-signin-recede;
+}
+html[data-transition="signin"]::view-transition-new(root) {
+  animation-name: vt-signin-open;
+}
+html[data-transition="signin"]::view-transition-group(brand) {
+  animation-duration: 820ms;
+  animation-timing-function: var(--ease-in-out);
+}
+
+@keyframes vt-signin-open {
+  from {
+    clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 50%));
+  }
+  to {
+    clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 50%));
+  }
+}
+@keyframes vt-signin-recede {
+  to {
+    transform: scale(0.96);
+    filter: blur(6px) brightness(0.7);
+  }
+}
+
+/* On first arrival the sidebar items and the page follow the opening circle. */
+.workspace .sidebar > :not(.brand) {
+  animation: ws-arrive var(--dur-arrive) var(--ease-out) both;
+}
+.workspace .sidebar > :nth-child(2) { animation-delay: 220ms; }
+.workspace .sidebar > :nth-child(3) { animation-delay: 270ms; }
+.workspace .sidebar > :nth-child(4) { animation-delay: 320ms; }
+.workspace .sidebar > :nth-child(5) { animation-delay: 370ms; }
+.workspace .sidebar > :nth-child(6) { animation-delay: 420ms; }
+.workspace .workspace-main {
+  animation: ws-arrive-main 760ms var(--ease-out) 160ms both;
+}
+@keyframes ws-arrive {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+}
+@keyframes ws-arrive-main {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* Between pages the sidebar and top bar hold still. */
+html[data-transition="ticket"] .sidebar,
+html[data-transition="page"] .sidebar {
+  view-transition-name: sidebar;
+}
+html[data-transition="ticket"] .topbar,
+html[data-transition="page"] .topbar {
+  view-transition-name: topbar;
+}
+html[data-transition]::view-transition-group(sidebar),
+html[data-transition]::view-transition-group(topbar) {
+  animation: none;
+}
+html[data-transition="ticket"]::view-transition-old(root),
+html[data-transition="page"]::view-transition-old(root) {
+  animation: vt-page-out 180ms var(--ease-out) both;
+}
+html[data-transition="ticket"]::view-transition-new(root),
+html[data-transition="page"]::view-transition-new(root) {
+  animation: vt-page-in 420ms var(--ease-out) 80ms both;
+}
+@keyframes vt-page-out {
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes vt-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* List row <-> detail heading: the reference, title and status are the same
+   ticket in both views, so they move instead of disappearing and reappearing. */
+.ticket-title,
+.detail-heading h1 {
+  width: fit-content;
+}
+.detail-ref-line {
+  margin: 0 0 10px;
+}
+.detail-ref {
+  display: inline-block;
+  font-size: 0.72rem;
+}
+html[data-transition="ticket"] tr[data-focus] .ticket-ref,
+html[data-transition="ticket"] .detail-heading .detail-ref {
+  view-transition-name: ticket-ref;
+}
+html[data-transition="ticket"] tr[data-focus] .ticket-title,
+html[data-transition="ticket"] .detail-heading h1 {
+  view-transition-name: ticket-title;
+}
+html[data-transition="ticket"] tr[data-focus] .status,
+html[data-transition="ticket"] .detail-heading .status {
+  view-transition-name: ticket-status;
+}
+html[data-transition="ticket"]::view-transition-group(ticket-ref),
+html[data-transition="ticket"]::view-transition-group(ticket-title),
+html[data-transition="ticket"]::view-transition-group(ticket-status) {
+  animation-duration: 460ms;
+  animation-timing-function: var(--ease-out);
+}
+/* Text grows from row size to heading size; keep it sharp-edged, not stretched. */
+html[data-transition="ticket"]::view-transition-old(ticket-title),
+html[data-transition="ticket"]::view-transition-new(ticket-title) {
+  height: 100%;
+  object-fit: contain;
+  object-position: left top;
+}

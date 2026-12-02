@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import type { User } from "./api/contracts.ts";
 import { QueryClientProvider } from "@tanstack/react-query";
 import type { QueryClient } from "@tanstack/react-query";
@@ -15,6 +16,7 @@ import { TicketListPage } from "./pages/TicketListPage.tsx";
 import { TicketDetailPage } from "./pages/TicketDetailPage.tsx";
 import { CreateTicketPage } from "./pages/CreateTicketPage.tsx";
 import { KnowledgePage } from "./pages/KnowledgePage.tsx";
+import { centerOf, motionAllowed, runTransition } from "./transitions.ts";
 
 export interface Session {
   key: string;
@@ -30,6 +32,11 @@ function Workspace({
   onSignOut: () => void;
 }) {
   const [route, setRoute] = useState(() => routeFromHash(window.location.hash));
+  const routeRef = useRef(route);
+  routeRef.current = route;
+  // The ticket last opened from the list; its row and the detail heading share
+  // transition names so the reference, title and status move between the two views.
+  const [focusTicket, setFocusTicket] = useState<string | null>(null);
   const lastList = useRef(listHref(emptyFilters));
   const [paging, setPaging] = useState({
     scope: filterKey(emptyFilters),
@@ -48,11 +55,27 @@ function Workspace({
     }
   }, [route, scope]);
   const routeKey = route.kind === "detail" ? route.id : route.kind;
-  useEffect(() => {
+  // Layout effect: the scroll must be reset before a view transition captures the new page.
+  useLayoutEffect(() => {
     window.scrollTo(0, 0);
   }, [routeKey]);
   useEffect(() => {
-    const change = () => setRoute(routeFromHash(window.location.hash));
+    const change = () => {
+      const from = routeRef.current;
+      const next = routeFromHash(window.location.hash);
+      // Read the hash again at update time: a newer navigation may have replaced this one.
+      const update = () => setRoute(routeFromHash(window.location.hash));
+      if (from.kind === next.kind && next.kind !== "detail") {
+        update();
+        return;
+      }
+      const ticketMove =
+        (from.kind === "list" && next.kind === "detail") ||
+        (from.kind === "detail" && next.kind === "list");
+      if (next.kind === "detail" && motionAllowed())
+        flushSync(() => setFocusTicket(next.id));
+      runTransition(ticketMove ? "ticket" : "page", update);
+    };
     window.addEventListener("hashchange", change);
     return () => window.removeEventListener("hashchange", change);
   }, []);
@@ -130,6 +153,7 @@ function Workspace({
                 cursors[cursors.length - 1],
               ])}
               session={session}
+              focusId={focusTicket}
               filters={route.filters}
               cursors={cursors}
               onPage={(next) => setPaging({ scope, cursors: next })}
@@ -192,8 +216,15 @@ export function App() {
     }
     cache.current?.clear();
     cache.current = createSessionClient(expired);
-    setNotice("");
-    setSession(value);
+    // The workspace opens outward from the button that was pressed.
+    runTransition(
+      "signin",
+      () => {
+        setNotice("");
+        setSession(value);
+      },
+      centerOf(".login-submit"),
+    );
   }
   function signOut() {
     cache.current?.clear();

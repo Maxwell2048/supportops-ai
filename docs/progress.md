@@ -1,6 +1,6 @@
 # Progress and staged tasks
 
-Updated: 2026-11-30 (Australia/Perth).
+Updated: 2026-12-02 (Australia/Perth).
 
 States: planned = unimplemented; drafted = design only; implemented = artifacts exist; verified = actual execution evidence. M1 S05-S08, M2 S09-S12 and M3 S13-S14 are locally verified. Generation provider boundaries begin at S15.
 
@@ -166,3 +166,7 @@ Implemented on 2026-11-27: the `db` and `web` services in `compose.full.yaml` no
 ## Sign-in page and analysis panel redesign
 
 Implemented on 2026-11-30: a dark sign-in page with a WebGL noise background, a looping CSS replay of the review flow and a restyled form; an analysis panel with a status pill and a collapsible five-step run trace whose steps, tool calls and evidence arrive in order, with motion only for work that is actually running; bundled Instrument Sans and IBM Plex Mono fonts (OFL 1.1). Verified: type check, build, 19 component tests and the API, query and write suites passed after a clean install; Playwright screenshots and recordings covered desktop, phone width, reduced motion and every panel state, with only the analysis endpoints mocked. See [design rules](frontend.md#visual-design-and-motion) and [evidence](evidence/2026-11-30-ui-login-analysis.md). End-to-end tests were not run locally, and other pages keep the earlier look.
+
+## Route transitions
+
+Implemented on 2026-12-02: a View Transitions sequence from the sign-in page into the workspace (a circle opening from the Sign in button, the brand mark held in place, a short sidebar stagger), and shared-element transitions between the ticket list and a ticket for the reference, title and status; the detail heading now shows the same monospaced reference as the list instead of an eyebrow label. Verified: type check, build, 19 component tests and the API, query and write suites passed; a Playwright run in Chromium against the local synthetic stack confirmed the brand, reference, title and status transition groups, no page errors, cleanup after each transition and no transition under reduced motion. See [design rules](frontend.md#visual-design-and-motion) and [evidence](evidence/2026-12-02-ui-route-transitions.md). End-to-end tests were not run locally, and only Chromium was checked.

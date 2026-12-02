@@ -43,7 +43,10 @@ export function TicketDetailPage({
       </a>
       <header className="page-heading detail-heading">
         <div>
-          <p className="eyebrow">Request #{shortId(ticket.id)}</p>
+          <p className="detail-ref-line">
+            <span className="sr-only">Request </span>
+            <span className="ticket-ref detail-ref">#{shortId(ticket.id)}</span>
+          </p>
           <h1>{ticket.title}</h1>
           <div className="actions">
             <Status status={ticket.status} />

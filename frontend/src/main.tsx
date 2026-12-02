@@ -7,6 +7,7 @@ import "@fontsource/ibm-plex-mono/500.css";
 import "./styles.css";
 import "./login.css";
 import "./analysis.css";
+import "./transitions.css";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
